@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Mini GeoGuessr</title>
+    <link rel="preconnect" href="https://unpkg.com" />
+    <link
+      rel="stylesheet"
+      href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"
+      integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY="
+      crossorigin=""
+    />
+    <link rel="stylesheet" href="./styles.css" />
+  </head>
+  <body>
+    <main class="app-shell">
+      <section class="hero">
+        <div>
+          <p class="eyebrow">First version</p>
+          <h1>Mini GeoGuessr</h1>
+          <p class="lede">
+            Look at the place, click the map, and see how close you got.
+          </p>
+        </div>
+        <div class="hero-stats">
+          <div class="stat-card">
+            <span class="stat-label">Round</span>
+            <strong id="round-label">1 / 5</strong>
+          </div>
+          <div class="stat-card">
+            <span class="stat-label">Score</span>
+            <strong id="score-label">0</strong>
+          </div>
+        </div>
+      </section>
+
+      <section class="game-layout">
+        <article class="scene-panel">
+          <div class="scene-frame">
+            <img id="scene-image" alt="Location to guess" />
+            <div class="scene-overlay">
+              <span id="scene-region"></span>
+              <span id="scene-credit"></span>
+            </div>
+          </div>
+          <div class="scene-copy">
+            <h2 id="scene-title"></h2>
+            <p id="scene-description"></p>
+          </div>
+        </article>
+
+        <aside class="map-panel">
+          <div id="map"></div>
+          <div class="actions">
+            <button id="guess-button" disabled>Lock Guess</button>
+            <button id="next-button" class="secondary" disabled>Next Round</button>
+            <button id="restart-button" class="secondary hidden">Play Again</button>
+          </div>
+          <p id="status-text" class="status-text">
+            Click somewhere on the map to make your guess.
+          </p>
+        </aside>
+      </section>
+
+      <section class="result-panel">
+        <div class="result-grid">
+          <div class="result-card">
+            <span class="stat-label">Distance</span>
+            <strong id="distance-label">-</strong>
+          </div>
+          <div class="result-card">
+            <span class="stat-label">Round Score</span>
+            <strong id="round-score-label">-</strong>
+          </div>
+          <div class="result-card">
+            <span class="stat-label">Best Guess</span>
+            <strong id="best-label">-</strong>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <script
+      src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"
+      integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo="
+      crossorigin=""
+    ></script>
+    <script src="./app.js"></script>
+  </body>
+</html>
