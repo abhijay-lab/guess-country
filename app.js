@@ -1,277 +1,164 @@
-const LOCATIONS = [
-  {
-    title: "Eiffel Tower",
-    region: "Paris, France",
-    description: "A famous iron tower beside the Seine with wide boulevards and dense city blocks.",
-    imageUrl:
-      "https://commons.wikimedia.org/wiki/Special:FilePath/Eiffel%20Tower%20from%20the%20Trocadero,%20Paris%205%20April%202015.jpg",
-    imageCredit: "Wikimedia Commons",
-    lat: 48.8584,
-    lng: 2.2945,
-  },
-  {
-    title: "Sydney Opera House",
-    region: "Sydney, Australia",
-    description: "White sail-like roofs on the harbor with water, ferries, and a huge bridge nearby.",
-    imageUrl:
-      "https://commons.wikimedia.org/wiki/Special:FilePath/Sydney%20Opera%20House%20-%20Dec%202008.jpg",
-    imageCredit: "Wikimedia Commons",
-    lat: -33.8568,
-    lng: 151.2153,
-  },
-  {
-    title: "Christ the Redeemer",
-    region: "Rio de Janeiro, Brazil",
-    description: "A giant statue high above a coastal city with mountains, beaches, and a sweeping bay.",
-    imageUrl:
-      "https://commons.wikimedia.org/wiki/Special:FilePath/Christ%20on%20Corcovado%20mountain.JPG",
-    imageCredit: "Wikimedia Commons",
-    lat: -22.9519,
-    lng: -43.2105,
-  },
-  {
-    title: "Tokyo Crossing",
-    region: "Tokyo, Japan",
-    description: "Packed city streets, bright signs, and one of the busiest crossings in the world.",
-    imageUrl:
-      "https://commons.wikimedia.org/wiki/Special:FilePath/Shibuya%20at%20night%20%28201801%29.jpg",
-    imageCredit: "Wikimedia Commons",
-    lat: 35.6595,
-    lng: 139.7005,
-  },
-  {
-    title: "Golden Gate Bridge",
-    region: "San Francisco, United States",
-    description: "A red-orange bridge over a foggy strait with steep hills and Pacific coast air.",
-    imageUrl:
-      "https://commons.wikimedia.org/wiki/Special:FilePath/Golden%20Gate%20Bridge%2C%20SF%20%28cropped%29.jpg",
-    imageCredit: "Wikimedia Commons",
-    lat: 37.8199,
-    lng: -122.4783,
-  },
-  {
-    title: "Pyramids of Giza",
-    region: "Giza, Egypt",
-    description: "Ancient stone pyramids beside a sprawling desert city and broad sandy plateau.",
-    imageUrl:
-      "https://commons.wikimedia.org/wiki/Special:FilePath/All%20Gizah%20Pyramids.jpg",
-    imageCredit: "Wikimedia Commons",
-    lat: 29.9792,
-    lng: 31.1342,
-  },
-  {
-    title: "Table Mountain",
-    region: "Cape Town, South Africa",
-    description: "A flat-topped mountain above a coastal city with ocean views and dramatic cliffs.",
-    imageUrl:
-      "https://commons.wikimedia.org/wiki/Special:FilePath/Table%20Mountain%20from%20Bloubergstrand.jpg",
-    imageCredit: "Wikimedia Commons",
-    lat: -33.9628,
-    lng: 18.4098,
-  },
+const COUNTRIES = [
+  { name: "Japan", flag: "🇯🇵", fact: "An island nation in East Asia made up of four main islands." },
+  { name: "Brazil", flag: "🇧🇷", fact: "The largest country in South America and home to the Amazon rainforest." },
+  { name: "Canada", flag: "🇨🇦", fact: "The world's second-largest country by land area." },
+  { name: "Kenya", flag: "🇰🇪", fact: "An East African country known for savannas, wildlife, and the Great Rift Valley." },
+  { name: "India", flag: "🇮🇳", fact: "The world's most populous country, located in South Asia." },
+  { name: "France", flag: "🇫🇷", fact: "A Western European country with Paris as its capital." },
+  { name: "Mexico", flag: "🇲🇽", fact: "A North American country bordered by the United States and the Pacific Ocean." },
+  { name: "South Korea", flag: "🇰🇷", fact: "A high-tech country on the southern half of the Korean Peninsula." },
+  { name: "Nigeria", flag: "🇳🇬", fact: "Africa's most populous country, located on the Gulf of Guinea." },
+  { name: "Germany", flag: "🇩🇪", fact: "A central European country known for engineering and historic cities." },
+  { name: "Argentina", flag: "🇦🇷", fact: "A large South American country stretching from subtropical north to Patagonia." },
+  { name: "Australia", flag: "🇦🇺", fact: "A country and continent surrounded by the Indian and Pacific oceans." },
+  { name: "Egypt", flag: "🇪🇬", fact: "A transcontinental country linking North Africa and the Middle East." },
+  { name: "Sweden", flag: "🇸🇪", fact: "A Nordic country in northern Europe known for thousands of coastal islands." },
+  { name: "Turkey", flag: "🇹🇷", fact: "A country spanning southeastern Europe and western Asia." },
+  { name: "Thailand", flag: "🇹🇭", fact: "A Southeast Asian country known for tropical beaches and Bangkok." },
 ];
 
-const ROUND_COUNT = 5;
-const MAX_SCORE = 5000;
+const ROUND_COUNT = 10;
+const OPTION_COUNT = 4;
+const POINTS_PER_CORRECT = 100;
+const STREAK_BONUS = 25;
 
 const state = {
-  map: null,
   roundIndex: 0,
-  totalScore: 0,
-  currentLocation: null,
-  selectedLatLng: null,
-  guessMarker: null,
-  answerMarker: null,
-  line: null,
-  usedLocations: [],
-  bestRoundScore: 0,
-  revealed: false,
+  score: 0,
+  streak: 0,
+  bestScore: 0,
+  roundPool: [],
+  currentCountry: null,
+  answered: false,
 };
 
 const elements = {
-  sceneImage: document.querySelector("#scene-image"),
-  sceneRegion: document.querySelector("#scene-region"),
-  sceneCredit: document.querySelector("#scene-credit"),
-  sceneTitle: document.querySelector("#scene-title"),
-  sceneDescription: document.querySelector("#scene-description"),
   roundLabel: document.querySelector("#round-label"),
   scoreLabel: document.querySelector("#score-label"),
-  distanceLabel: document.querySelector("#distance-label"),
-  roundScoreLabel: document.querySelector("#round-score-label"),
+  streakLabel: document.querySelector("#streak-label"),
   bestLabel: document.querySelector("#best-label"),
+  flagDisplay: document.querySelector("#flag-display"),
+  factText: document.querySelector("#fact-text"),
   statusText: document.querySelector("#status-text"),
-  guessButton: document.querySelector("#guess-button"),
+  options: document.querySelector("#options"),
   nextButton: document.querySelector("#next-button"),
   restartButton: document.querySelector("#restart-button"),
 };
 
 function shuffle(list) {
-  return [...list].sort(() => Math.random() - 0.5);
-}
+  const copy = [...list];
 
-function haversineDistanceKm(start, end) {
-  const earthRadiusKm = 6371;
-  const dLat = toRadians(end.lat - start.lat);
-  const dLng = toRadians(end.lng - start.lng);
-  const a =
-    Math.sin(dLat / 2) ** 2 +
-    Math.cos(toRadians(start.lat)) *
-      Math.cos(toRadians(end.lat)) *
-      Math.sin(dLng / 2) ** 2;
-  const c = 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
-  return earthRadiusKm * c;
-}
-
-function toRadians(value) {
-  return (value * Math.PI) / 180;
-}
-
-function scoreForDistance(distanceKm) {
-  return Math.max(0, Math.round(MAX_SCORE * Math.exp(-distanceKm / 2200)));
-}
-
-function initMap() {
-  state.map = L.map("map", {
-    worldCopyJump: true,
-    zoomControl: true,
-  }).setView([20, 0], 2);
-
-  L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", {
-    maxZoom: 19,
-    attribution: "&copy; OpenStreetMap contributors",
-  }).addTo(state.map);
-
-  state.map.on("click", onMapClick);
-}
-
-function onMapClick(event) {
-  if (state.revealed) {
-    return;
+  for (let index = copy.length - 1; index > 0; index -= 1) {
+    const swapIndex = Math.floor(Math.random() * (index + 1));
+    [copy[index], copy[swapIndex]] = [copy[swapIndex], copy[index]];
   }
 
-  state.selectedLatLng = event.latlng;
-
-  if (state.guessMarker) {
-    state.guessMarker.setLatLng(event.latlng);
-  } else {
-    state.guessMarker = L.marker(event.latlng).addTo(state.map);
-  }
-
-  elements.guessButton.disabled = false;
-  elements.statusText.textContent = `Guess locked at ${event.latlng.lat.toFixed(2)}, ${event.latlng.lng.toFixed(2)}. Submit when ready.`;
+  return copy;
 }
 
-function clearRoundLayers() {
-  for (const key of ["guessMarker", "answerMarker", "line"]) {
-    if (state[key]) {
-      state.map.removeLayer(state[key]);
-      state[key] = null;
-    }
-  }
-}
-
-function nextLocation() {
-  if (state.usedLocations.length === 0) {
-    state.usedLocations = shuffle(LOCATIONS).slice(0, ROUND_COUNT);
-  }
-
-  state.currentLocation = state.usedLocations[state.roundIndex];
-  state.selectedLatLng = null;
-  state.revealed = false;
-  clearRoundLayers();
-
-  const { title, region, description, imageUrl, imageCredit } = state.currentLocation;
-  elements.sceneImage.src = imageUrl;
-  elements.sceneTitle.textContent = title;
-  elements.sceneRegion.textContent = region;
-  elements.sceneCredit.textContent = imageCredit;
-  elements.sceneDescription.textContent = description;
-  elements.roundLabel.textContent = `${state.roundIndex + 1} / ${ROUND_COUNT}`;
-  elements.scoreLabel.textContent = state.totalScore.toLocaleString();
-  elements.distanceLabel.textContent = "-";
-  elements.roundScoreLabel.textContent = "-";
-  elements.bestLabel.textContent = state.bestRoundScore ? state.bestRoundScore.toLocaleString() : "-";
-  elements.statusText.textContent = "Click somewhere on the map to make your guess.";
-  elements.guessButton.disabled = true;
-  elements.nextButton.disabled = true;
+function startGame() {
+  state.roundIndex = 0;
+  state.score = 0;
+  state.streak = 0;
+  state.answered = false;
+  state.roundPool = shuffle(COUNTRIES).slice(0, ROUND_COUNT);
   elements.restartButton.classList.add("hidden");
-  state.map.setView([20, 0], 2);
+  elements.nextButton.disabled = true;
+  renderRound();
 }
 
-function revealGuess() {
-  if (!state.selectedLatLng || state.revealed) {
+function renderRound() {
+  state.currentCountry = state.roundPool[state.roundIndex];
+  state.answered = false;
+
+  elements.roundLabel.textContent = `${state.roundIndex + 1} / ${ROUND_COUNT}`;
+  elements.scoreLabel.textContent = state.score.toLocaleString();
+  elements.streakLabel.textContent = state.streak.toLocaleString();
+  elements.bestLabel.textContent = state.bestScore.toLocaleString();
+  elements.flagDisplay.textContent = state.currentCountry.flag;
+  elements.factText.textContent = "Answer to reveal a quick country fact.";
+  elements.statusText.textContent = "Choose the country that matches this flag.";
+  elements.nextButton.disabled = true;
+
+  const options = buildOptions(state.currentCountry);
+  renderOptions(options);
+}
+
+function buildOptions(correctCountry) {
+  const distractors = shuffle(
+    COUNTRIES.filter((country) => country.name !== correctCountry.name)
+  ).slice(0, OPTION_COUNT - 1);
+
+  return shuffle([correctCountry, ...distractors]);
+}
+
+function renderOptions(options) {
+  elements.options.replaceChildren(
+    ...options.map((option) => {
+      const button = document.createElement("button");
+      button.type = "button";
+      button.className = "option-button";
+      button.textContent = option.name;
+      button.addEventListener("click", () => handleAnswer(option, button));
+      return button;
+    })
+  );
+}
+
+function handleAnswer(selectedCountry, selectedButton) {
+  if (state.answered) {
     return;
   }
 
-  const answerLatLng = {
-    lat: state.currentLocation.lat,
-    lng: state.currentLocation.lng,
-  };
-  const guessLatLng = {
-    lat: state.selectedLatLng.lat,
-    lng: state.selectedLatLng.lng,
-  };
-  const distanceKm = haversineDistanceKm(guessLatLng, answerLatLng);
-  const roundScore = scoreForDistance(distanceKm);
+  state.answered = true;
+  const isCorrect = selectedCountry.name === state.currentCountry.name;
+  const roundPoints = isCorrect ? POINTS_PER_CORRECT + state.streak * STREAK_BONUS : 0;
 
-  state.totalScore += roundScore;
-  state.bestRoundScore = Math.max(state.bestRoundScore, roundScore);
-  state.revealed = true;
+  if (isCorrect) {
+    state.score += roundPoints;
+    state.streak += 1;
+    elements.statusText.textContent = `Correct. ${selectedCountry.name} earns ${roundPoints} points.`;
+    selectedButton.classList.add("correct");
+  } else {
+    state.streak = 0;
+    elements.statusText.textContent = `Not this time. The correct answer was ${state.currentCountry.name}.`;
+    selectedButton.classList.add("wrong");
+  }
 
-  state.answerMarker = L.marker([answerLatLng.lat, answerLatLng.lng]).addTo(state.map);
-  state.line = L.polyline(
-    [
-      [guessLatLng.lat, guessLatLng.lng],
-      [answerLatLng.lat, answerLatLng.lng],
-    ],
-    {
-      color: "#d55d3f",
-      weight: 3,
-      dashArray: "8 10",
+  state.bestScore = Math.max(state.bestScore, state.score);
+  elements.scoreLabel.textContent = state.score.toLocaleString();
+  elements.streakLabel.textContent = state.streak.toLocaleString();
+  elements.bestLabel.textContent = state.bestScore.toLocaleString();
+  elements.factText.textContent = state.currentCountry.fact;
+
+  for (const button of elements.options.querySelectorAll(".option-button")) {
+    button.disabled = true;
+
+    if (button.textContent === state.currentCountry.name) {
+      button.classList.add("correct");
     }
-  ).addTo(state.map);
-
-  const bounds = L.latLngBounds([
-    [guessLatLng.lat, guessLatLng.lng],
-    [answerLatLng.lat, answerLatLng.lng],
-  ]);
-  state.map.fitBounds(bounds.pad(0.6));
-
-  elements.distanceLabel.textContent = `${Math.round(distanceKm).toLocaleString()} km`;
-  elements.roundScoreLabel.textContent = roundScore.toLocaleString();
-  elements.bestLabel.textContent = state.bestRoundScore.toLocaleString();
-  elements.scoreLabel.textContent = state.totalScore.toLocaleString();
-  elements.statusText.textContent = `Actual location: ${state.currentLocation.region}.`;
-  elements.guessButton.disabled = true;
-  elements.nextButton.disabled = false;
+  }
 
   if (state.roundIndex === ROUND_COUNT - 1) {
-    elements.nextButton.disabled = true;
+    elements.statusText.textContent = `Game complete. Final score: ${state.score.toLocaleString()} points.`;
     elements.restartButton.classList.remove("hidden");
-    elements.statusText.textContent = `Game complete. Final score: ${state.totalScore.toLocaleString()} points.`;
+    elements.nextButton.disabled = true;
+    return;
   }
+
+  elements.nextButton.disabled = false;
 }
 
 function nextRound() {
-  if (state.roundIndex >= ROUND_COUNT - 1) {
+  if (!state.answered || state.roundIndex >= ROUND_COUNT - 1) {
     return;
   }
 
   state.roundIndex += 1;
-  nextLocation();
+  renderRound();
 }
 
-function restartGame() {
-  state.roundIndex = 0;
-  state.totalScore = 0;
-  state.bestRoundScore = 0;
-  state.usedLocations = shuffle(LOCATIONS).slice(0, ROUND_COUNT);
-  nextLocation();
-}
-
-elements.guessButton.addEventListener("click", revealGuess);
 elements.nextButton.addEventListener("click", nextRound);
-elements.restartButton.addEventListener("click", restartGame);
+elements.restartButton.addEventListener("click", startGame);
 
-initMap();
-restartGame();
+startGame();
